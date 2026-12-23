@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<sdf version="1.8">
+  <model name="bag">
+    <static>true</static>
+    <link name="link">
+      <collision name="col">
+        <geometry>
+          <box>
+            <size>0.48 0.72 0.24</size>
+          </box>
+        </geometry>
+      </collision>
+      <!-- Main rounded sack body using capsule + flattened box core -->
+      <visual name="sack_core">
+        <geometry>
+          <box>
+            <size>0.42 0.62 0.20</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.88 0.88 0.85 1</ambient>
+          <diffuse>0.90 0.90 0.87 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sack_left_edge">
+        <pose>-0.21 0 0 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>0.62</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.88 0.88 0.85 1</ambient>
+          <diffuse>0.90 0.90 0.87 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sack_right_edge">
+        <pose>0.21 0 0 1.5708 0 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>0.62</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.88 0.88 0.85 1</ambient>
+          <diffuse>0.90 0.90 0.87 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sack_front_seam">
+        <pose>0 -0.31 0 0 1.5708 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>0.42</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.85 0.85 0.82 1</ambient>
+          <diffuse>0.88 0.88 0.85 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+      <visual name="sack_back_seam">
+        <pose>0 0.31 0 0 1.5708 0</pose>
+        <geometry>
+          <cylinder>
+            <radius>0.10</radius>
+            <length>0.42</length>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.85 0.85 0.82 1</ambient>
+          <diffuse>0.88 0.88 0.85 1</diffuse>
+          <specular>0.1 0.1 0.1 1</specular>
+        </material>
+      </visual>
+    </link>
+  </model>
+</sdf>
+

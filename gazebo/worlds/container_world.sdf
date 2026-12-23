@@ -1,0 +1,372 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="container_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <scene>
+      <ambient>0.48 0.50 0.52 1.0</ambient>
+      <background>0.24 0.27 0.31 1.0</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <plugin filename="libignition-gazebo-physics-system.so"
+            name="ignition::gazebo::systems::Physics"/>
+    <plugin filename="libignition-gazebo-sensors-system.so"
+            name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="libignition-gazebo-scene-broadcaster-system.so"
+            name="ignition::gazebo::systems::SceneBroadcaster"/>
+
+    <!-- Main directional sunlight entering the container opening -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>-4 1.5 6 0 0.65 0.25</pose>
+      <diffuse>0.88 0.87 0.84 1</diffuse>
+      <specular>0.25 0.25 0.25 1</specular>
+      <direction>0.62 -0.12 -0.78</direction>
+    </light>
+
+    <!-- Overhead industrial bay light inside container -->
+    <light type="point" name="container_bay_light">
+      <cast_shadows>false</cast_shadows>
+      <pose>0.9 0 2.15 0 0 0</pose>
+      <diffuse>0.65 0.68 0.72 1</diffuse>
+      <specular>0.15 0.15 0.15 1</specular>
+      <attenuation>
+        <range>7.5</range>
+        <constant>0.45</constant>
+        <linear>0.06</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- Soft exterior entrance fill light -->
+    <light type="point" name="entrance_fill">
+      <cast_shadows>false</cast_shadows>
+      <pose>-1.2 0.2 2.2 0 0 0</pose>
+      <diffuse>0.45 0.45 0.42 1</diffuse>
+      <specular>0.1 0.1 0.1 1</specular>
+      <attenuation>
+        <range>8.0</range>
+        <constant>0.55</constant>
+        <linear>0.05</linear>
+        <quadratic>0.01</quadratic>
+      </attenuation>
+    </light>
+
+    <!-- Warehouse Concrete Apron -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="col">
+          <geometry><plane><normal>0 0 1</normal><size>24 24</size></plane></geometry>
+        </collision>
+        <visual name="vis">
+          <geometry><plane><normal>0 0 1</normal><size>24 24</size></plane></geometry>
+          <material>
+            <ambient>0.34 0.36 0.38 1</ambient>
+            <diffuse>0.38 0.40 0.42 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <!-- Dock apron safety lines -->
+        <visual name="line_left">
+          <pose>-0.7 1.38 0.005 0 0 0</pose>
+          <geometry><box><size>2.2 0.07 0.01</size></box></geometry>
+          <material><ambient>0.85 0.68 0.08 1</ambient><diffuse>0.92 0.74 0.10 1</diffuse></material>
+        </visual>
+        <visual name="line_right">
+          <pose>-0.7 -1.38 0.005 0 0 0</pose>
+          <geometry><box><size>2.2 0.07 0.01</size></box></geometry>
+          <material><ambient>0.85 0.68 0.08 1</ambient><diffuse>0.92 0.74 0.10 1</diffuse></material>
+        </visual>
+        <visual name="threshold_strip">
+          <pose>-0.08 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.12 2.42 0.012</size></box></geometry>
+          <material><ambient>0.85 0.68 0.08 1</ambient><diffuse>0.92 0.74 0.10 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Industrial Shipping Container (Open entrance at x = 0, interior x in [0, 2.9]) -->
+    <model name="container">
+      <static>true</static>
+      <pose>1.5 0 0 0 0 0</pose>
+
+      <!-- Timber-toned container floor (top surface at z = 0.10) -->
+      <link name="floor">
+        <pose>0 0 0.05 0 0 0</pose>
+        <collision name="col"><geometry><box><size>3.0 2.4 0.1</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>3.0 2.4 0.1</size></box></geometry>
+          <material>
+            <ambient>0.33 0.27 0.21 1</ambient>
+            <diffuse>0.39 0.31 0.23 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Back Wall -->
+      <link name="back_wall">
+        <pose>1.45 0 1.25 0 0 0</pose>
+        <collision name="col"><geometry><box><size>0.1 2.4 2.4</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>0.1 2.4 2.4</size></box></geometry>
+          <material><ambient>0.18 0.23 0.29 1</ambient><diffuse>0.22 0.28 0.35 1</diffuse></material>
+        </visual>
+        <!-- Vertical structural ribs -->
+        <visual name="rib_1"><pose>-0.06 -0.8 0 0 0 0</pose><geometry><box><size>0.03 0.08 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rib_2"><pose>-0.06 -0.4 0 0 0 0</pose><geometry><box><size>0.03 0.08 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rib_3"><pose>-0.06 0.0 0 0 0 0</pose><geometry><box><size>0.03 0.08 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rib_4"><pose>-0.06 0.4 0 0 0 0</pose><geometry><box><size>0.03 0.08 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rib_5"><pose>-0.06 0.8 0 0 0 0</pose><geometry><box><size>0.03 0.08 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+      </link>
+
+      <!-- Left Wall + Corrugated Ribs -->
+      <link name="left_wall">
+        <pose>0 1.15 1.25 0 0 0</pose>
+        <collision name="col"><geometry><box><size>3.0 0.1 2.4</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>3.0 0.1 2.4</size></box></geometry>
+          <material><ambient>0.18 0.23 0.29 1</ambient><diffuse>0.22 0.28 0.35 1</diffuse></material>
+        </visual>
+        <visual name="lrib_1"><pose>-0.9 -0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="lrib_2"><pose>-0.3 -0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="lrib_3"><pose>0.3 -0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="lrib_4"><pose>0.9 -0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+      </link>
+
+      <!-- Right Wall + Corrugated Ribs -->
+      <link name="right_wall">
+        <pose>0 -1.15 1.25 0 0 0</pose>
+        <collision name="col"><geometry><box><size>3.0 0.1 2.4</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>3.0 0.1 2.4</size></box></geometry>
+          <material><ambient>0.18 0.23 0.29 1</ambient><diffuse>0.22 0.28 0.35 1</diffuse></material>
+        </visual>
+        <visual name="rrib_1"><pose>-0.9 0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rrib_2"><pose>-0.3 0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rrib_3"><pose>0.3 0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+        <visual name="rrib_4"><pose>0.9 0.06 0 0 0 0</pose><geometry><box><size>0.08 0.03 2.32</size></box></geometry><material><ambient>0.14 0.18 0.24 1</ambient><diffuse>0.17 0.22 0.29 1</diffuse></material></visual>
+      </link>
+
+      <!-- Roof + Overhead LED Bar -->
+      <link name="roof">
+        <pose>0 0 2.45 0 0 0</pose>
+        <collision name="col"><geometry><box><size>3.0 2.4 0.1</size></box></geometry></collision>
+        <visual name="vis">
+          <geometry><box><size>3.0 2.4 0.1</size></box></geometry>
+          <material><ambient>0.16 0.19 0.23 1</ambient><diffuse>0.19 0.22 0.27 1</diffuse></material>
+        </visual>
+        <visual name="led_bar">
+          <pose>-0.5 0 -0.06 0 0 0</pose>
+          <geometry><box><size>0.9 0.16 0.02</size></box></geometry>
+          <material>
+            <ambient>0.95 0.96 0.98 1</ambient>
+            <diffuse>0.98 0.98 1.0 1</diffuse>
+            <emissive>0.85 0.88 0.95 1</emissive>
+          </material>
+        </visual>
+      </link>
+
+      <!-- Safety-Yellow Industrial Entrance Frame -->
+      <link name="entrance_frame">
+        <pose>-1.52 0 0 0 0 0</pose>
+        <visual name="post_left">
+          <pose>0 1.22 1.25 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 2.5</size></box></geometry>
+          <material><ambient>0.85 0.65 0.08 1</ambient><diffuse>0.92 0.72 0.10 1</diffuse></material>
+        </visual>
+        <visual name="post_right">
+          <pose>0 -1.22 1.25 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 2.5</size></box></geometry>
+          <material><ambient>0.85 0.65 0.08 1</ambient><diffuse>0.92 0.72 0.10 1</diffuse></material>
+        </visual>
+        <visual name="beam_top">
+          <pose>0 0 2.46 0 0 0</pose>
+          <geometry><box><size>0.12 2.56 0.12</size></box></geometry>
+          <material><ambient>0.85 0.65 0.08 1</ambient><diffuse>0.92 0.72 0.10 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ============================================================ -->
+    <!-- LAYER 1: Floor-level grounded sacks (z = 0.21, height = 0.22) -->
+    <!-- Floor top surface is at z = 0.10 -> center z = 0.21          -->
+    <!-- ============================================================ -->
+    <model name="bag_01">
+      <static>true</static>
+      <pose>0.62 -0.70 0.21 0 0 0.06</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_02">
+      <static>true</static>
+      <pose>0.60 0.00 0.21 0 0 -0.04</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_03">
+      <static>true</static>
+      <pose>0.64 0.70 0.21 0 0 0.08</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_04_back">
+      <static>true</static>
+      <pose>1.22 -0.68 0.21 0 0 -0.05</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_05_back">
+      <static>true</static>
+      <pose>1.20 0.02 0.21 0 0 0.04</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_06_back">
+      <static>true</static>
+      <pose>1.24 0.72 0.21 0 0 -0.06</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ============================================================ -->
+    <!-- LAYER 2: Supported on Layer 1 (z = 0.43, natural slight yaw) -->
+    <!-- ============================================================ -->
+    <model name="bag_07">
+      <static>true</static>
+      <pose>0.68 -0.62 0.43 0 0 -0.10</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_08">
+      <static>true</static>
+      <pose>0.66 0.08 0.43 0 0 0.12</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.78 0.80 0.83 1</ambient><diffuse>0.84 0.86 0.89 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_09_occluded">
+      <static>true</static>
+      <pose>1.24 -0.45 0.43 0 0 0.18</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.74 0.70 0.62 1</ambient><diffuse>0.80 0.76 0.68 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_10_occluded">
+      <static>true</static>
+      <pose>1.26 0.42 0.43 0 0 -0.15</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.64 0.71 0.78 1</ambient><diffuse>0.70 0.77 0.83 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ============================================================ -->
+    <!-- LAYER 3: Supported on Layer 2 (z = 0.65)                     -->
+    <!-- ============================================================ -->
+    <model name="bag_11_top">
+      <static>true</static>
+      <pose>0.74 -0.32 0.65 0 0 0.09</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.88 0.87 0.83 1</ambient><diffuse>0.92 0.91 0.87 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <model name="bag_12_top_back">
+      <static>true</static>
+      <pose>1.25 0.02 0.65 0 0 -0.08</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.46 0.66 0.22</size></box></geometry></collision>
+        <visual name="core"><geometry><box><size>0.36 0.58 0.22</size></box></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="l"><pose>-0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+        <visual name="r"><pose>0.18 0 0 1.5708 0 0</pose><geometry><cylinder><radius>0.10</radius><length>0.58</length></cylinder></geometry><material><ambient>0.82 0.66 0.11 1</ambient><diffuse>0.88 0.72 0.14 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- Static RGB Camera on Industrial Stanchion outside container entrance -->
+    <model name="static_camera">
+      <static>true</static>
+      <pose>-2.2 0 1.4 0 0.18 0</pose>
+      <link name="camera_link">
+        <visual name="cam_body">
+          <pose>-0.16 0 0 0 0 0</pose>
+          <geometry><box><size>0.14 0.14 0.12</size></box></geometry>
+          <material><ambient>0.10 0.11 0.13 1</ambient><diffuse>0.14 0.16 0.19 1</diffuse></material>
+        </visual>
+        <visual name="cam_pole">
+          <pose>-0.20 0 -0.72 0 -0.18 0</pose>
+          <geometry><cylinder><radius>0.03</radius><length>1.40</length></cylinder></geometry>
+          <material><ambient>0.25 0.27 0.30 1</ambient><diffuse>0.32 0.35 0.38 1</diffuse></material>
+        </visual>
+        <sensor name="rgb_camera" type="camera">
+          <always_on>true</always_on>
+          <update_rate>10</update_rate>
+          <topic>/camera/image_raw</topic>
+          <camera>
+            <horizontal_fov>1.047</horizontal_fov>
+            <image>
+              <width>640</width>
+              <height>480</height>
+              <format>R8G8B8</format>
+            </image>
+            <clip><near>0.1</near><far>20.0</far></clip>
+          </camera>
+        </sensor>
+      </link>
+    </model>
+  </world>
+</sdf>

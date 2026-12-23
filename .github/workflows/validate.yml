@@ -1,0 +1,34 @@
+name: Repository checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Check Python syntax
+        run: python -m compileall -q scripts ros2_ws/src/bag_perception
+      - name: Check shell script syntax
+        run: bash -n scripts/*.sh
+      - name: Validate dataset labels
+        run: python scripts/annotate_dataset.py --dataset dataset --strict
+      - name: Check required deliverables exist
+        run: |
+          test -f docs/index.html
+          test -f models/best.pt
+          test -f gazebo/worlds/container_world.sdf
+          test -f report/technical_report.pdf
+          test -f videos/demonstration.mp4
+          test -f videos/quick_demo.mp4
+          test -f results/screenshots/live_dashboard.jpg
+          test -f results/screenshots/demo_preview.gif
